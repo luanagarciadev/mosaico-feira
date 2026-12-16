@@ -1,7 +1,7 @@
 # Mosaico | Feira Internacional de Artesanato
 
-Landing page da Mosaico, uma feira internacional de artesanato em São Paulo que reúne artesãos de vários países (projeto fictício).
-O projeto tem visual colorido, animações em CSS e interações em JavaScript puro, sem frameworks e sem etapa de build.
+Landing page da Mosaico, uma feira internacional de artesanato que reúne artesãos de vários países (projeto fictício).
+O projeto tem um visual colorido, animações em CSS e interações em JavaScript, sem frameworks e etapa de build.
 
 > **Demo:** [luanagarciadev.github.io/mosaico-feira](https://luanagarciadev.github.io/mosaico-feira/)
 
