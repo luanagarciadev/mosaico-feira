@@ -1,1 +1,466 @@
+/* =========================================================
+   Mosaico — Feira Internacional de Artesanato
+   ========================================================= */
+
+:root {
+  --ink: #1B1033;
+  --bg: #F7F3FF;
+  --muted: #3D3458;
+  --pink: #FF3E8A;
+  --yellow: #FFD23F;
+  --blue: #3355FF;
+  --green: #00B386;
+  --white: #FFFFFF;
+
+  --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+
+  --ease-slide: cubic-bezier(.65, 0, .35, 1);
+  --ease-out: cubic-bezier(.2, .7, .2, 1);
+  --border: 2px solid var(--ink);
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: var(--bg);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--ink); }
+a:hover { color: var(--blue); }
+
+h1, h2, h3 { font-family: var(--font-display); font-weight: 800; margin: 0; }
+
+h2 {
+  font-size: clamp(40px, 5vw, 64px);
+  line-height: 1;
+  letter-spacing: -.02em;
+}
+
+p { margin: 0; }
+
+.container { max-width: 1200px; margin: 0 auto; padding-inline: 24px; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+
+/* ---------- Animações ---------- */
+@keyframes up      { from { opacity: 0; transform: translateY(28px); } }
+@keyframes bob     { 50% { transform: translateY(-12px) rotate(8deg); } }
+@keyframes spin    { to { transform: rotate(360deg); } }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+.up    { animation: up .9s var(--ease-out) both; }
+.tile  { animation: bob 5s ease-in-out infinite; }
+.spin  { animation: spin 18s linear infinite; }
+.track { animation: marquee 30s linear infinite; }
+
+.lift { transition: transform .25s ease, box-shadow .25s ease; }
+.lift:hover { transform: translateY(-6px) rotate(-1deg); box-shadow: 10px 10px 0 var(--ink); }
+
+/* =========================================================
+   BOTÕES COM "VARREDURA" DE COR
+   O fundo novo entra da esquerda e sai pela direita.
+   Cada botão define a cor com --sweep e o texto com --sweep-text.
+   ========================================================= */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  padding: 14px 24px;
+  border-radius: 999px;
+  border: var(--border);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-lg    { font-size: 18px; padding: 18px 30px; border-radius: 16px; }
+.btn-block { width: 100%; padding: 16px; border-radius: 14px; }
+.btn-dark  { background: var(--ink); color: var(--white); }
+
+.btn-sweep {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;           /* mantém o ::before atrás do texto */
+  transition: color .35s ease, transform .25s ease, box-shadow .25s ease;
+}
+
+.btn-sweep::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--sweep, var(--pink));
+  transform: scaleX(0);
+  transform-origin: right;      /* ao sair do hover, recolhe para a direita */
+  transition: transform .45s var(--ease-slide);
+}
+
+.btn-sweep:hover::before,
+.btn-sweep:focus-visible::before {
+  transform: scaleX(1);
+  transform-origin: left;       /* ao entrar no hover, cresce da esquerda */
+}
+
+.btn-sweep:hover,
+.btn-sweep:focus-visible { color: var(--sweep-text, var(--ink)); }
+
+.btn-sweep svg { transition: transform .3s var(--ease-out); }
+.btn-sweep:hover svg,
+.btn-sweep:focus-visible svg { transform: translateX(4px); }
+
+.btn-sweep:active { transform: scale(.97); }
+
+/* =========================================================
+   GRUPOS COM FUNDO DESLIZANTE (menu e abas)
+   Um único .slide-pill muda de posição e largura via JS.
+   ========================================================= */
+.slide-group {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 6px;
+  background: var(--white);
+  border: var(--border);
+  border-radius: 999px;
+}
+
+.slide-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: 0;
+  height: 0;
+  border-radius: 999px;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform .45s var(--ease-slide),
+    width .45s var(--ease-slide),
+    height .45s var(--ease-slide),
+    opacity .25s ease;
+}
+
+.slide-pill.no-anim { transition: none; }
+
+.slide-item {
+  position: relative;
+  z-index: 1;
+  font: inherit;
+  font-weight: 700;
+  font-size: 16px;
+  padding: 10px 20px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color .3s ease;
+}
+
+/* Menu do cabeçalho: fundo amarelo, texto escuro */
+.nav .slide-pill { background: var(--yellow); }
+.nav .slide-item { font-weight: 500; }
+.nav .slide-item:hover,
+.nav .slide-item.is-on { color: var(--ink); }
+.nav .slide-item.is-on { font-weight: 700; }
+
+/* Abas de região: fundo escuro, texto branco */
+.tabs .slide-pill { background: var(--ink); }
+.tabs .slide-item.is-on,
+.tabs .slide-item.is-on:hover { color: var(--white); }
+
+/* ---------- Cabeçalho ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(247, 243, 255, .88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.header-inner {
+  padding-block: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 26px;
+}
+.logo:hover { color: var(--ink); }
+
+.logo-mark { display: grid; grid-template-columns: repeat(2, 14px); gap: 3px; }
+.logo-mark span { width: 14px; height: 14px; }
+
+/* ---------- Hero ---------- */
+.hero {
+  padding-top: 48px;
+  padding-bottom: 80px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 56px;
+}
+
+.hero-text {
+  flex: 1 1 480px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.badge {
+  align-self: flex-start;
+  background: var(--yellow);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: var(--border);
+}
+
+h1 {
+  font-size: clamp(48px, 7vw, 96px);
+  line-height: .95;
+  letter-spacing: -.03em;
+}
+
+.highlight {
+  display: inline-block;
+  background: var(--pink);
+  padding: 0 12px;
+  border-radius: 16px;
+  transform: rotate(-2deg);
+}
+
+.lead { font-size: 20px; line-height: 1.55; max-width: 520px; color: var(--muted); }
+
+.hero-actions { display: flex; flex-wrap: wrap; gap: 14px; }
+
+.mosaic-wrap { flex: 0 1 440px; min-width: 0; position: relative; }
+
+.mosaic { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.tile { aspect-ratio: 1; }
+
+.seal {
+  position: absolute;
+  right: -24px;
+  bottom: -32px;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: var(--yellow);
+  border: var(--border);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 1.1;
+  text-align: center;
+}
+
+/* ---------- Faixa animada ---------- */
+.ticker {
+  background: var(--ink);
+  color: var(--white);
+  border-block: var(--border);
+  padding: 22px 0;
+  overflow: hidden;
+  transform: rotate(-1.5deg);
+  margin: 0 -20px;
+}
+
+.track {
+  display: flex;
+  gap: 48px;
+  width: max-content;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 32px;
+  white-space: nowrap;
+}
+
+/* ---------- Seções ---------- */
+.section {
+  padding-top: 64px;
+  padding-bottom: 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  scroll-margin-top: 90px;     /* não esconde o título atrás do cabeçalho fixo */
+}
+.section-first { padding-top: 112px; }
+.section-last  { padding-bottom: 112px; }
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.grid { display: grid; gap: 20px; }
+.grid-3 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.grid-artisans { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+
+/* ---------- Cards de artesãos ---------- */
+.artisan {
+  border: var(--border);
+  border-radius: 24px;
+  padding: 28px;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  animation: up .6s var(--ease-out) both;
+}
+
+.artisan-country { font-weight: 700; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; }
+.artisan h3 { font-size: 32px; line-height: 1.05; }
+.artisan-craft {
+  align-self: flex-start;
+  font-weight: 500;
+  font-size: 15px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 2px solid currentColor;
+}
+
+/* ---------- Cards de experiências ---------- */
+.card {
+  background: var(--white);
+  border: var(--border);
+  border-radius: 24px;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.card-icon { width: 64px; height: 64px; }
+.card h3 { font-size: 28px; }
+.card p { font-size: 17px; line-height: 1.55; color: var(--muted); }
+
+/* ---------- Ingressos ---------- */
+.ticket {
+  position: relative;
+  border: var(--border);
+  border-radius: 24px;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.ticket h3 { font-size: 28px; }
+.price { font-family: var(--font-display); font-weight: 800; font-size: 44px; }
+.ticket-desc { font-size: 17px; line-height: 1.55; flex-grow: 1; }
+.ticket-tag {
+  position: absolute;
+  top: -16px;
+  right: 24px;
+  background: var(--pink);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 14px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: var(--border);
+}
+
+/* ---------- Newsletter ---------- */
+.newsletter { background: var(--green); border-top: var(--border); }
+
+.newsletter-inner {
+  padding-block: 80px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.newsletter-text { flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.newsletter-text h2 { font-size: clamp(36px, 4vw, 52px); line-height: 1.05; }
+.newsletter-text p { font-size: 18px; line-height: 1.5; }
+
+.newsletter-form { flex: 1 1 420px; min-width: 0; display: flex; flex-wrap: wrap; gap: 12px; }
+.newsletter-form input {
+  flex: 1 1 240px;
+  min-width: 0;
+  font: inherit;
+  font-size: 17px;
+  padding: 16px 20px;
+  border-radius: 14px;
+  border: var(--border);
+  background: var(--white);
+  color: var(--ink);
+}
+.newsletter-form .btn { font-size: 17px; padding: 16px 28px; border-radius: 14px; }
+
+/* ---------- Rodapé ---------- */
+.site-footer { background: var(--ink); color: var(--white); }
+.footer-inner {
+  padding-block: 40px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 15px;
+}
+.footer-brand { font-family: var(--font-display); font-weight: 800; font-size: 22px; }
+.footer-info { color: #D9D3EA; }
+
+/* ---------- Celular ---------- */
+@media (max-width: 720px) {
+  .header-inner { justify-content: center; }
+  .nav { order: 3; width: 100%; justify-content: center; }
+  .seal { right: 0; bottom: -40px; width: 104px; height: 104px; font-size: 13px; }
+}
+
+/* ---------- Movimento reduzido ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .up, .tile, .spin, .track, .artisan { animation: none; }
+  .lift, .btn-sweep, .btn-sweep::before, .btn-sweep svg,
+  .slide-pill, .slide-item { transition: none; }
+  .lift:hover, .btn-sweep:active { transform: none; }
+}
 
